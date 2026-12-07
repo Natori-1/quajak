@@ -36,13 +36,17 @@ class NotificationService {
     await androidPlugin?.requestNotificationsPermission();
   }
 
-  // 과제 하나의 알림 ID 두 개를 생성
+  // 과제 하나의 알림 ID 세 개 생성
   static int _dayBeforeId(Assignment task) {
-    return task.notificationId * 2;
+    return task.notificationId * 3;
   }
 
   static int _hourBeforeId(Assignment task) {
-    return task.notificationId * 2 + 1;
+    return task.notificationId * 3 + 1;
+  }
+
+  static int _halfHourBeforeId(Assignment task) {
+    return task.notificationId * 3 + 2;
   }
 
   // 과제 알림 예약
@@ -65,6 +69,11 @@ class NotificationService {
       const Duration(hours: 1),
     );
 
+    // 마감 30분 전
+    final halfHourBefore = task.deadline.subtract(
+      const Duration(minutes: 30),
+    );
+
     // 하루 전 알림
     if (dayBefore.isAfter(now)) {
       await _scheduleNotification(
@@ -82,6 +91,16 @@ class NotificationService {
         title: '⏰ 콰작! 마감 1시간 전',
         body: '${task.title} 과제 제출까지 1시간 남았습니다!',
         scheduledDate: hourBefore,
+      );
+    }
+
+    // 30분 전 알림
+    if (halfHourBefore.isAfter(now)) {
+      await _scheduleNotification(
+        id: _halfHourBeforeId(task),
+        title: '🚨 콰작! 마감 30분 전',
+        body: '${task.title} 과제 제출까지 30분 남았습니다! 얼른 시작하세요!',
+        scheduledDate: halfHourBefore,
       );
     }
   }
@@ -126,6 +145,7 @@ class NotificationService {
   static Future<void> cancelTask(Assignment task) async {
     await _notifications.cancel(id: _dayBeforeId(task));
     await _notifications.cancel(id: _hourBeforeId(task));
+    await _notifications.cancel(id: _halfHourBeforeId(task));
   }
 
   // 과제 목록 전체 알림 복구
