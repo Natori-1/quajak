@@ -154,7 +154,9 @@ class _MainPageState extends State<MainPage> {
         tasks: _tasks,
       ),
       const CookiePage(),
-      const SettingPage(),
+      SettingPage(
+        tasks: _tasks,
+      ),
     ];
 
     return Scaffold(

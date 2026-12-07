@@ -1,15 +1,20 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
 import 'common/app_theme.dart';
 import 'common/app_card.dart';
 import 'login/login_page.dart';
+import 'home/task_model.dart';
+import 'notification_setting_page.dart';
 
 class SettingPage extends StatelessWidget {
-  const SettingPage({super.key});
+  final List<Assignment> tasks;
+
+  const SettingPage({
+    super.key,
+    required this.tasks,
+  });
 
   // 안내 팝업
   void _showInfo(
@@ -45,8 +50,6 @@ class SettingPage extends StatelessWidget {
   }
 
   // 로그아웃
-  
-  // 로그아웃
   void _logout(BuildContext context) {
     showDialog(
       context: context,
@@ -61,16 +64,13 @@ class SettingPage extends StatelessWidget {
             ),
             TextButton(
               onPressed: () async {
-                // 확인 창 닫기
                 Navigator.pop(dialogContext);
 
                 try {
-                  // Firebase 실제 로그아웃
                   await FirebaseAuth.instance.signOut();
 
                   if (!context.mounted) return;
 
-                  // 로그인 화면으로 이동
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
@@ -78,7 +78,6 @@ class SettingPage extends StatelessWidget {
                     ),
                     (route) => false,
                   );
-
                 } catch (e) {
                   debugPrint('로그아웃 오류: $e');
 
@@ -102,12 +101,11 @@ class SettingPage extends StatelessWidget {
     );
   }
 
-
   @override
-Widget build(BuildContext context) {
-  final user = FirebaseAuth.instance.currentUser;
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
 
-  return ListView(
+    return ListView(
       padding: const EdgeInsets.all(22),
       children: [
         const Text(
@@ -136,48 +134,51 @@ Widget build(BuildContext context) {
 
               const SizedBox(width: 15),
 
-              
-Expanded(
-  child: FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-    future: user == null
-        ? null
-        : FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .get(),
+              Expanded(
+                child: FutureBuilder<
+                    DocumentSnapshot<Map<String, dynamic>>>(
+                  future: user == null
+                      ? null
+                      : FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(user.uid)
+                          .get(),
+                  builder: (context, snapshot) {
+                    final data = snapshot.data?.data();
 
-    builder: (context, snapshot) {
-      final data = snapshot.data?.data();
+                    final name =
+                        data?['name'] as String? ?? '콰작 사용자';
 
-      final name = data?['name'] as String? ?? '콰작 사용자';
-      final email = user?.email ?? '';
+                    final email = user?.email ?? '';
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            snapshot.connectionState == ConnectionState.waiting
-                ? '불러오는 중...'
-                : name,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            email,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.gray,
-            ),
-          ),
-        ],
-      );
-    },
-  ),
-),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          snapshot.connectionState ==
+                                  ConnectionState.waiting
+                              ? '불러오는 중...'
+                              : name,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
 
+                        const SizedBox(height: 5),
+
+                        Text(
+                          email,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.gray,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
 
               IconButton(
                 onPressed: () {
@@ -213,14 +214,19 @@ Expanded(
         AppCard(
           child: Column(
             children: [
+              // 알림 설정
               SettingItem(
                 icon: Icons.notifications_none,
                 title: '알림 설정',
                 onTap: () {
-                  _showInfo(
+                  Navigator.push(
                     context,
-                    '알림 설정',
-                    '과제 마감일 알림 기능은 준비 중입니다.',
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          NotificationSettingPage(
+                        tasks: tasks,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -256,7 +262,8 @@ Expanded(
                   _showInfo(
                     context,
                     '공지사항',
-                    '콰작!을 이용해 주셔서 감사합니다.\n더 나은 서비스를 위해 노력하겠습니다!',
+                    '콰작!을 이용해 주셔서 감사합니다.\n'
+                    '더 나은 서비스를 위해 노력하겠습니다!',
                   );
                 },
               ),

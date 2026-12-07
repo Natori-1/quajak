@@ -1,5 +1,5 @@
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -11,11 +11,59 @@ class NotificationService {
 
   static const String _channelId = 'kwajak_assignment_channel';
 
+  // SharedPreferences 키
+  static const String _allNotificationsKey = 'all_notifications';
+  static const String _dayBeforeKey = 'day_before_notification';
+  static const String _hourBeforeKey = 'hour_before_notification';
+  static const String _halfHourBeforeKey = 'half_hour_before_notification';
+
+  // 기본 설정값
+  static Future<bool> getAllNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_allNotificationsKey) ?? true;
+  }
+
+  static Future<bool> getDayBeforeNotification() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_dayBeforeKey) ?? true;
+  }
+
+  static Future<bool> getHourBeforeNotification() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_hourBeforeKey) ?? true;
+  }
+
+  static Future<bool> getHalfHourBeforeNotification() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_halfHourBeforeKey) ?? true;
+  }
+
+  // 설정값 저장
+  static Future<void> setAllNotifications(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_allNotificationsKey, value);
+  }
+
+  static Future<void> setDayBeforeNotification(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_dayBeforeKey, value);
+  }
+
+  static Future<void> setHourBeforeNotification(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hourBeforeKey, value);
+  }
+
+  static Future<void> setHalfHourBeforeNotification(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_halfHourBeforeKey, value);
+  }
+
   // 알림 초기화
   static Future<void> initialize() async {
     tz.initializeTimeZones();
 
-    // 콰작은 한국 사용자 기준으로 설정
+    // 한국 시간 기준
     tz.setLocalLocation(tz.getLocation('Asia/Seoul'));
 
     const androidSettings =
@@ -36,7 +84,7 @@ class NotificationService {
     await androidPlugin?.requestNotificationsPermission();
   }
 
-  // 과제 하나의 알림 ID 세 개 생성
+  // 알림 ID
   static int _dayBeforeId(Assignment task) {
     return task.notificationId * 3;
   }
@@ -51,57 +99,62 @@ class NotificationService {
 
   // 과제 알림 예약
   static Future<void> scheduleTask(Assignment task) async {
-    // 기존 알림 먼저 취소
     await cancelTask(task);
+
+    // 전체 알림 OFF
+    if (!await getAllNotifications()) return;
 
     // 완료된 과제는 알림 예약하지 않음
     if (task.completed) return;
 
     final now = DateTime.now();
 
-    // 마감 하루 전
     final dayBefore = task.deadline.subtract(
       const Duration(days: 1),
     );
 
-    // 마감 1시간 전
     final hourBefore = task.deadline.subtract(
       const Duration(hours: 1),
     );
 
-    // 마감 30분 전
     final halfHourBefore = task.deadline.subtract(
       const Duration(minutes: 30),
     );
 
-    // 하루 전 알림
-    if (dayBefore.isAfter(now)) {
-      await _scheduleNotification(
-        id: _dayBeforeId(task),
-        title: '📚 콰작! 과제 마감 하루 전',
-        body: '${task.title} 과제 제출이 내일입니다! 미리 준비해 보세요.',
-        scheduledDate: dayBefore,
-      );
+    // 전날 알림
+    if (await getDayBeforeNotification()) {
+      if (dayBefore.isAfter(now)) {
+        await _scheduleNotification(
+          id: _dayBeforeId(task),
+          title: '📚 콰작! 과제 마감 하루 전',
+          body: '${task.title} 과제 제출이 내일입니다! 미리 준비해 보세요.',
+          scheduledDate: dayBefore,
+        );
+      }
     }
 
     // 1시간 전 알림
-    if (hourBefore.isAfter(now)) {
-      await _scheduleNotification(
-        id: _hourBeforeId(task),
-        title: '⏰ 콰작! 마감 1시간 전',
-        body: '${task.title} 과제 제출까지 1시간 남았습니다!',
-        scheduledDate: hourBefore,
-      );
+    if (await getHourBeforeNotification()) {
+      if (hourBefore.isAfter(now)) {
+        await _scheduleNotification(
+          id: _hourBeforeId(task),
+          title: '⏰ 콰작! 마감 1시간 전',
+          body: '${task.title} 과제 제출까지 1시간 남았습니다!',
+          scheduledDate: hourBefore,
+        );
+      }
     }
 
     // 30분 전 알림
-    if (halfHourBefore.isAfter(now)) {
-      await _scheduleNotification(
-        id: _halfHourBeforeId(task),
-        title: '🚨 콰작! 마감 30분 전',
-        body: '${task.title} 과제 제출까지 30분 남았습니다! 얼른 시작하세요!',
-        scheduledDate: halfHourBefore,
-      );
+    if (await getHalfHourBeforeNotification()) {
+      if (halfHourBefore.isAfter(now)) {
+        await _scheduleNotification(
+          id: _halfHourBeforeId(task),
+          title: '🚨 콰작! 마감 30분 전',
+          body: '${task.title} 과제 제출까지 30분 남았습니다! 얼른 시작하세요!',
+          scheduledDate: halfHourBefore,
+        );
+      }
     }
   }
 
@@ -148,7 +201,7 @@ class NotificationService {
     await _notifications.cancel(id: _halfHourBeforeId(task));
   }
 
-  // 과제 목록 전체 알림 복구
+  // 과제 목록 전체 알림 복구 및 재예약
   static Future<void> rescheduleAll(List<Assignment> tasks) async {
     for (final task in tasks) {
       await scheduleTask(task);
