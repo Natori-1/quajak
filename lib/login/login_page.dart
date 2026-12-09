@@ -17,10 +17,16 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _pwController =
       TextEditingController();
 
+  // 키보드 포커스 관리
+  final FocusNode _idFocusNode = FocusNode();
+  final FocusNode _pwFocusNode = FocusNode();
+
   bool _hidePassword = true;
   bool _isLoading = false;
 
   Future<void> _login() async {
+    if (_isLoading) return;
+
     final email = _idController.text.trim();
     final password = _pwController.text;
 
@@ -91,6 +97,8 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _idController.dispose();
     _pwController.dispose();
+    _idFocusNode.dispose();
+    _pwFocusNode.dispose();
     super.dispose();
   }
 
@@ -158,11 +166,17 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 30),
 
+                // 이메일 입력
                 TextField(
                   controller: _idController,
+                  focusNode: _idFocusNode,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  onSubmitted: (_) {
+                    _pwFocusNode.requestFocus();
+                  },
                   decoration: InputDecoration(
-                    hintText: '이메일을 입력해 줘',
+                    hintText: '이메일을 입력해 주세요.',
                     filled: true,
                     fillColor: Colors.white,
                     prefixIcon: const Icon(
@@ -178,11 +192,19 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 15),
 
+                // 비밀번호 입력
                 TextField(
                   controller: _pwController,
+                  focusNode: _pwFocusNode,
                   obscureText: _hidePassword,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!_isLoading) {
+                      _login();
+                    }
+                  },
                   decoration: InputDecoration(
-                    hintText: '비밀번호를 입력해 줘',
+                    hintText: '비밀번호를 입력해 주세요.',
                     filled: true,
                     fillColor: Colors.white,
                     prefixIcon: const Icon(
@@ -211,6 +233,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 25),
 
+                // 로그인 버튼
                 SizedBox(
                   width: double.infinity,
                   height: 53,
@@ -239,6 +262,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 15),
 
+                // 회원가입 및 비밀번호 찾기
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

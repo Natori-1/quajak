@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import 'task_model.dart';
 import 'task_card.dart';
 
-// 콰작! 디자인 색상
-const Color taskBg = Color(0xFFFFF8F5);
+// 콰작! 라이트 모드 색상
 const Color taskCard = Color(0xFFFFFEFD);
 const Color taskBrown = Color(0xFF9B6848);
 const Color taskText = Color(0xFF49352D);
 const Color taskMuted = Color(0xFFAA9690);
 const Color taskLine = Color(0xFFF0E5E0);
 const Color taskCoral = Color(0xFFE9857D);
-const Color taskOrange = Color(0xFFF2B36F);
-const Color taskGreen = Color(0xFFB9C99B);
 
 class TaskManagement extends StatelessWidget {
   const TaskManagement({
@@ -40,27 +37,28 @@ class TaskManagement extends StatelessWidget {
   double get _progress =>
       tasks.isEmpty ? 0 : _completedCount / tasks.length;
 
-      // 오늘 날짜 기준 과제
-List<Assignment> get _todayTasks {
-  final now = DateTime.now();
+  // 오늘 날짜 기준 과제
+  List<Assignment> get _todayTasks {
+    final now = DateTime.now();
 
-  return tasks.where((task) {
-    return task.deadline.year == now.year &&
-        task.deadline.month == now.month &&
-        task.deadline.day == now.day;
-  }).toList();
-}
+    return tasks.where((task) {
+      return task.deadline.year == now.year &&
+          task.deadline.month == now.month &&
+          task.deadline.day == now.day;
+    }).toList();
+  }
 
-// 오늘 완료된 과제
-int get _todayCompletedCount =>
-    _todayTasks.where((task) => task.completed).length;
+  // 오늘 완료된 과제
+  int get _todayCompletedCount =>
+      _todayTasks.where((task) => task.completed).length;
 
-// 오늘 과제 진행률
-double get _todayProgress =>
-    _todayTasks.isEmpty
-        ? 0
-        : _todayCompletedCount / _todayTasks.length;
+  // 오늘 과제 진행률
+  double get _todayProgress =>
+      _todayTasks.isEmpty
+          ? 0
+          : _todayCompletedCount / _todayTasks.length;
 
+  // 필터링 및 정렬
   List<Assignment> get _filteredTasks {
     final now = DateTime.now();
 
@@ -124,22 +122,51 @@ double get _todayProgress =>
   @override
   Widget build(BuildContext context) {
     final visibleTasks = _filteredTasks;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final mutedColor =
+        isDark ? const Color(0xFFB9AAA1) : taskMuted;
+    final cardColor = theme.colorScheme.surface;
+    final primaryColor = theme.colorScheme.primary;
+    final lineColor = isDark
+        ? const Color(0xFF51443D)
+        : taskLine;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildGreeting(),
-        _buildProgressCard(),
-        _buildFilter(),
+        _buildGreeting(
+          context,
+          textColor,
+          mutedColor,
+          isDark,
+        ),
+
+        _buildProgressCard(
+          textColor,
+          mutedColor,
+          cardColor,
+          primaryColor,
+          lineColor,
+        ),
+
+        _buildFilter(
+          cardColor,
+          primaryColor,
+          mutedColor,
+          lineColor,
+        ),
 
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 15, 22, 9),
           child: Row(
             children: [
-              const Text(
+              Text(
                 '나의 과제',
                 style: TextStyle(
-                  color: taskText,
+                  color: textColor,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -147,8 +174,8 @@ double get _todayProgress =>
               const Spacer(),
               Text(
                 '${visibleTasks.length}개',
-                style: const TextStyle(
-                  color: taskMuted,
+                style: TextStyle(
+                  color: mutedColor,
                   fontSize: 12,
                 ),
               ),
@@ -158,9 +185,15 @@ double get _todayProgress =>
 
         Expanded(
           child: visibleTasks.isEmpty
-              ? _buildEmptyState()
+              ? _buildEmptyState(
+                  textColor,
+                  mutedColor,
+                  primaryColor,
+                )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                  padding: const EdgeInsets.fromLTRB(
+                    18, 0, 18, 18,
+                  ),
                   itemCount: visibleTasks.length,
                   itemBuilder: (context, index) {
                     final task = visibleTasks[index];
@@ -180,27 +213,33 @@ double get _todayProgress =>
     );
   }
 
-  Widget _buildGreeting() {
+  // 인사말 영역
+  Widget _buildGreeting(
+    BuildContext context,
+    Color textColor,
+    Color mutedColor,
+    bool isDark,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 23, 22, 15),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '안녕하세요! ✨',
                   style: TextStyle(
-                    color: taskMuted,
+                    color: mutedColor,
                     fontSize: 13,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
                   '오늘도\n콰작! 해봐요 ',
                   style: TextStyle(
-                    color: taskText,
+                    color: textColor,
                     fontSize: 25,
                     height: 1.25,
                     fontWeight: FontWeight.w800,
@@ -213,183 +252,196 @@ double get _todayProgress =>
             width: 76,
             height: 76,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFE9D8),
+              color: isDark
+                  ? const Color(0xFF49372F)
+                  : const Color(0xFFFFE9D8),
               borderRadius: BorderRadius.circular(25),
             ),
             child: ClipRRect(
-  borderRadius: BorderRadius.circular(25),
-  child: Image.asset(
-    'assets/images/kwajak_character.png',
-    width: 76,
-    height: 76,
-    fit: BoxFit.contain,
-  ),
-),
+              borderRadius: BorderRadius.circular(25),
+              child: Image.asset(
+                'assets/images/kwajak_character.png',
+                width: 76,
+                height: 76,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  
-Widget _buildProgressCard() {
-  return Container(
-    width: double.infinity,
-    margin: const EdgeInsets.fromLTRB(18, 3, 18, 14),
-    child: Column(
-      children: [
-        // 오늘의 과제 (큰 영역)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(19),
-          decoration: BoxDecoration(
-            color: taskCard,
-            borderRadius: BorderRadius.circular(23),
-            boxShadow: [
-              BoxShadow(
-                color: taskBrown.withOpacity(.06),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '오늘의 과제',
-                style: TextStyle(
-                  color: taskMuted,
-                  fontSize: 13,
+  // 과제 진행률 카드
+  Widget _buildProgressCard(
+    Color textColor,
+    Color mutedColor,
+    Color cardColor,
+    Color primaryColor,
+    Color lineColor,
+  ) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(18, 3, 18, 14),
+      child: Column(
+        children: [
+          // 오늘의 과제
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(19),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(23),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
                 ),
-              ),
-              const SizedBox(height: 8),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    '$_todayCompletedCount / ${_todayTasks.length}',
-                    style: const TextStyle(
-                      color: taskText,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w800,
-                    ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '오늘의 과제',
+                  style: TextStyle(
+                    color: mutedColor,
+                    fontSize: 13,
                   ),
-                  const Spacer(),
-                  Text(
-                    '${(_todayProgress * 100).round()}% 완료',
-                    style: const TextStyle(
-                      color: taskBrown,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: _todayProgress,
-                  minHeight: 9,
-                  backgroundColor: taskLine,
-                  color: const Color(0xFFC99465),
                 ),
-              ),
+                const SizedBox(height: 8),
 
-              const SizedBox(height: 7),
-
-              const Text(
-                '오늘 마감되는 과제 기준',
-                style: TextStyle(
-                  color: taskMuted,
-                  fontSize: 11,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      '$_todayCompletedCount / ${_todayTasks.length}',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${(_todayProgress * 100).round()}% 완료',
+                      style: TextStyle(
+                        color: primaryColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ),
 
-        const SizedBox(height: 10),
+                const SizedBox(height: 12),
 
-        // 전체 과제 (작은 영역)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-          decoration: BoxDecoration(
-            color: taskCard,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: taskBrown.withOpacity(.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const Text(
-                    '전체 과제',
-                    style: TextStyle(
-                      color: taskText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: _todayProgress,
+                    minHeight: 9,
+                    backgroundColor: lineColor,
+                    color: primaryColor,
                   ),
-
-                  const SizedBox(width: 8),
-
-                  Text(
-                    '$_completedCount / ${tasks.length}',
-                    style: const TextStyle(
-                      color: taskMuted,
-                      fontSize: 12,
-                    ),
-                  ),
-
-                  const Spacer(),
-
-                  Text(
-                    '${(_progress * 100).round()}% 완료',
-                    style: const TextStyle(
-                      color: taskBrown,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 9),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: _progress,
-                  minHeight: 6,
-                  backgroundColor: taskLine,
-                  color: const Color(0xFFB9A18D),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
-  // 수정된 과제 필터 버튼
-  Widget _buildFilter() {
+                const SizedBox(height: 7),
+
+                Text(
+                  '오늘 마감되는 과제 기준',
+                  style: TextStyle(
+                    color: mutedColor,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // 전체 과제
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '전체 과제',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    Text(
+                      '$_completedCount / ${tasks.length}',
+                      style: TextStyle(
+                        color: mutedColor,
+                        fontSize: 12,
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    Text(
+                      '${(_progress * 100).round()}% 완료',
+                      style: TextStyle(
+                        color: primaryColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 9),
+
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: _progress,
+                    minHeight: 6,
+                    backgroundColor: lineColor,
+                    color: primaryColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 과제 필터 버튼
+  Widget _buildFilter(
+    Color cardColor,
+    Color primaryColor,
+    Color mutedColor,
+    Color lineColor,
+  ) {
     const filters = ['전체', '중요', '오늘', '이번 주'];
 
     return Padding(
@@ -407,10 +459,14 @@ Widget _buildProgressCard() {
                   height: 43,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? taskBrown : taskCard,
+                    color: selected
+                        ? primaryColor
+                        : cardColor,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: selected ? taskBrown : taskLine,
+                      color: selected
+                          ? primaryColor
+                          : lineColor,
                     ),
                   ),
                   child: FittedBox(
@@ -419,7 +475,9 @@ Widget _buildProgressCard() {
                       value,
                       maxLines: 1,
                       style: TextStyle(
-                        color: selected ? Colors.white : taskMuted,
+                        color: selected
+                            ? Colors.white
+                            : mutedColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -434,29 +492,34 @@ Widget _buildProgressCard() {
     );
   }
 
-  Widget _buildEmptyState() {
+  // 과제가 없을 때
+  Widget _buildEmptyState(
+    Color textColor,
+    Color mutedColor,
+    Color primaryColor,
+  ) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.assignment_turned_in_outlined,
-            color: taskMuted,
+            color: mutedColor,
             size: 46,
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             '표시할 과제가 없어요.',
             style: TextStyle(
-              color: taskText,
+              color: textColor,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             '새 과제를 추가하고 하나씩 완료해 보세요!',
             style: TextStyle(
-              color: taskMuted,
+              color: mutedColor,
               fontSize: 12,
             ),
           ),
@@ -466,8 +529,8 @@ Widget _buildProgressCard() {
             icon: const Icon(Icons.add, size: 17),
             label: const Text('과제 추가'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: taskBrown,
-              side: const BorderSide(color: taskBrown),
+              foregroundColor: primaryColor,
+              side: BorderSide(color: primaryColor),
             ),
           ),
         ],
@@ -475,16 +538,29 @@ Widget _buildProgressCard() {
     );
   }
 
+  // 과제 삭제 확인
   Future<void> _confirmDelete(
     BuildContext context,
     Assignment task,
   ) async {
+    final theme = Theme.of(context);
+
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: taskCard,
-        title: const Text('과제를 삭제할까요?'),
-        content: Text('"${task.title}" 과제가 목록에서 삭제됩니다.'),
+        backgroundColor: theme.colorScheme.surface,
+        title: Text(
+          '과제를 삭제할까요?',
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        content: Text(
+          '"${task.title}" 과제가 목록에서 삭제됩니다.',
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () =>
@@ -503,6 +579,8 @@ Widget _buildProgressCard() {
       ),
     );
 
-    if (shouldDelete == true) onDelete(task);
+    if (shouldDelete == true) {
+      onDelete(task);
+    }
   }
 }
