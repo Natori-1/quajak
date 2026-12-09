@@ -138,10 +138,17 @@ class _MainPageState extends State<MainPage> {
   }
 
   // 과제 변경 시 화면 갱신 및 서버 저장
-  void _refreshTasks() {
-    setState(() {});
-    _saveTasks();
-  }
+ Future<void> _refreshTasks() async {
+  setState(() {});
+
+  // 과제 저장
+  await _saveTasks();
+
+  // 변경된 과제 기준으로 알림 다시 예약
+  await NotificationService.rescheduleAll(_tasks);
+
+  debugPrint('과제 저장 및 알림 재예약 완료');
+}
 
   @override
   Widget build(BuildContext context) {
