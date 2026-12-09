@@ -27,36 +27,36 @@ void main() async {
 
   await NotificationService.initialize();
 
-  runApp(const KwazakApp());
-}
+  // 앱 실행 전에 저장된 테마 불러오기
+  final prefs = await SharedPreferences.getInstance();
+  final savedTheme = prefs.getString('themeMode');
 
+  final initialThemeMode =
+      savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light;
+
+  runApp(
+    KwazakApp(initialThemeMode: initialThemeMode),
+  );
+}
 class KwazakApp extends StatefulWidget {
-  const KwazakApp({super.key});
+  final ThemeMode initialThemeMode;
+
+  const KwazakApp({
+    super.key,
+    required this.initialThemeMode,
+  });
 
   @override
   State<KwazakApp> createState() => _KwazakAppState();
 }
 
 class _KwazakAppState extends State<KwazakApp> {
-  ThemeMode _themeMode = ThemeMode.light;
+  late ThemeMode _themeMode;
 
   @override
   void initState() {
     super.initState();
-    _loadTheme();
-  }
-
-  // 저장된 테마 불러오기
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedTheme = prefs.getString('themeMode');
-
-    if (!mounted) return;
-
-    setState(() {
-      _themeMode =
-          savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light;
-    });
+    _themeMode = widget.initialThemeMode;
   }
 
   // 테마 변경 및 저장

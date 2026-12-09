@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../common/app_theme.dart';
@@ -19,30 +20,45 @@ class _CalendarPageState extends State<CalendarPage> {
   DateTime currentMonth = DateTime.now();
   DateTime selectedDate = DateTime.now();
 
-  // 난이도별 색상
+  bool get _isDark =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  // 중요도 색상
   Color _priorityColor(String priority) {
     switch (priority) {
       case '높음':
-        return const Color(0xFFC4514B);
+        return _isDark
+            ? const Color(0xFFFF8F87)
+            : const Color(0xFFC4514B);
       case '보통':
-        return const Color(0xFFA47724);
+        return _isDark
+            ? const Color(0xFFFFC66D)
+            : const Color(0xFFA47724);
       case '낮음':
-        return const Color(0xFF527B49);
+        return _isDark
+            ? const Color(0xFF9ACB8D)
+            : const Color(0xFF527B49);
       default:
-        return AppColors.brown;
+        return Theme.of(context).colorScheme.primary;
     }
   }
 
   Color _priorityBackground(String priority) {
     switch (priority) {
       case '높음':
-        return const Color(0xFFFBE2DF);
+        return _isDark
+            ? const Color(0xFF563633)
+            : const Color(0xFFFBE2DF);
       case '보통':
-        return const Color(0xFFFFF0CC);
+        return _isDark
+            ? const Color(0xFF51432E)
+            : const Color(0xFFFFF0CC);
       case '낮음':
-        return const Color(0xFFE4F0DF);
+        return _isDark
+            ? const Color(0xFF354A32)
+            : const Color(0xFFE4F0DF);
       default:
-        return const Color(0xFFF5EDE7);
+        return Theme.of(context).colorScheme.surfaceContainerHighest;
     }
   }
 
@@ -50,22 +66,30 @@ class _CalendarPageState extends State<CalendarPage> {
   Color _subjectColor(String subject) {
     switch (subject) {
       case '전공':
-        return const Color(0xFF8B6B9C);
+        return _isDark
+            ? const Color(0xFFD6B2E8)
+            : const Color(0xFF8B6B9C);
       case '교양':
-        return const Color(0xFF6B91A5);
+        return _isDark
+            ? const Color(0xFFA8D3E8)
+            : const Color(0xFF6B91A5);
       default:
-        return AppColors.brown;
+        return Theme.of(context).colorScheme.primary;
     }
   }
 
   Color _subjectBackground(String subject) {
     switch (subject) {
       case '전공':
-        return const Color(0xFFF0E8F5);
+        return _isDark
+            ? const Color(0xFF44364C)
+            : const Color(0xFFF0E8F5);
       case '교양':
-        return const Color(0xFFE7F0F5);
+        return _isDark
+            ? const Color(0xFF30434D)
+            : const Color(0xFFE7F0F5);
       default:
-        return const Color(0xFFF5EDE7);
+        return Theme.of(context).colorScheme.surfaceContainerHighest;
     }
   }
 
@@ -99,6 +123,9 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final firstDay = DateTime(
       currentMonth.year,
       currentMonth.month,
@@ -113,16 +140,15 @@ class _CalendarPageState extends State<CalendarPage> {
     final startWeekday = firstDay.weekday % 7;
 
     return Container(
-      color: const Color(0xFFFFF8F5),
+      color: theme.scaffoldBackgroundColor,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 25),
         children: [
-
           // 제목
-          const Text(
+          Text(
             '캘린더',
             style: TextStyle(
-              color: Color(0xFF49352D),
+              color: colors.onSurface,
               fontSize: 24,
               fontWeight: FontWeight.w800,
             ),
@@ -130,10 +156,10 @@ class _CalendarPageState extends State<CalendarPage> {
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             '과제 일정과 메모를 확인해 보세요.',
             style: TextStyle(
-              color: Color(0xFFAA9690),
+              color: colors.onSurfaceVariant,
               fontSize: 13,
             ),
           ),
@@ -144,34 +170,30 @@ class _CalendarPageState extends State<CalendarPage> {
           Container(
             padding: const EdgeInsets.all(17),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFEFD),
+              color: colors.surface,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: const Color(0xFFF0E5E0),
+                color: theme.dividerColor,
               ),
             ),
-
             child: Column(
               children: [
-
                 // 월 이동
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     IconButton(
                       onPressed: () => _changeMonth(-1),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_left,
-                        color: Color(0xFF9B6848),
+                        color: colors.primary,
                       ),
                     ),
 
                     Text(
                       '${currentMonth.year}년 ${currentMonth.month}월',
-                      style: const TextStyle(
-                        color: Color(0xFF49352D),
+                      style: TextStyle(
+                        color: colors.onSurface,
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
                       ),
@@ -179,9 +201,9 @@ class _CalendarPageState extends State<CalendarPage> {
 
                     IconButton(
                       onPressed: () => _changeMonth(1),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_right,
-                        color: Color(0xFF9B6848),
+                        color: colors.primary,
                       ),
                     ),
                   ],
@@ -202,7 +224,7 @@ class _CalendarPageState extends State<CalendarPage> {
                                 ? const Color(0xFFE9857D)
                                 : day == '토'
                                     ? const Color(0xFF6B91A5)
-                                    : const Color(0xFFAA9690),
+                                    : colors.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -219,13 +241,11 @@ class _CalendarPageState extends State<CalendarPage> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: startWeekday + daysInMonth,
-
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
                     childAspectRatio: 0.78,
                   ),
-
                   itemBuilder: (context, index) {
                     final day = index - startWeekday + 1;
 
@@ -253,27 +273,25 @@ class _CalendarPageState extends State<CalendarPage> {
                           selectedDate = date;
                         });
                       },
-
                       child: Container(
                         margin: const EdgeInsets.all(2),
-
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFFFE9D8)
+                              ? colors.primaryContainer
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
-                          border: isSelected
+                          border: isSelected || isToday
                               ? Border.all(
-                                  color: AppColors.brown,
-                                  width: 1.3,
+                                  color: isSelected
+                                      ? colors.primary
+                                      : colors.outline,
+                                  width: isSelected ? 1.3 : 1,
                                 )
                               : null,
                         ),
-
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-
                             Text(
                               '$day',
                               style: TextStyle(
@@ -282,10 +300,8 @@ class _CalendarPageState extends State<CalendarPage> {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: isSelected
-                                    ? AppColors.brown
-                                    : dayTasks.isNotEmpty
-                                        ? const Color(0xFF49352D)
-                                        : AppColors.dark,
+                                    ? colors.onPrimaryContainer
+                                    : colors.onSurface,
                               ),
                             ),
 
@@ -297,9 +313,7 @@ class _CalendarPageState extends State<CalendarPage> {
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.center,
-                                children: dayTasks
-                                    .take(3)
-                                    .map((task) {
+                                children: dayTasks.take(3).map((task) {
                                   return Container(
                                     width: 5,
                                     height: 5,
@@ -325,14 +339,14 @@ class _CalendarPageState extends State<CalendarPage> {
 
                 const SizedBox(height: 12),
 
-                // 난이도 범례
+                // 중요도 범례
                 Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 13,
                   children: [
-                    _buildLegend('높음', const Color(0xFFC4514B)),
-                    _buildLegend('보통', const Color(0xFFA47724)),
-                    _buildLegend('낮음', const Color(0xFF527B49)),
+                    _buildLegend('높음', _priorityColor('높음')),
+                    _buildLegend('보통', _priorityColor('보통')),
+                    _buildLegend('낮음', _priorityColor('낮음')),
                   ],
                 ),
               ],
@@ -345,11 +359,10 @@ class _CalendarPageState extends State<CalendarPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-
               Text(
                 '${selectedDate.month}월 ${selectedDate.day}일 과제',
-                style: const TextStyle(
-                  color: Color(0xFF49352D),
+                style: TextStyle(
+                  color: colors.onSurface,
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
                 ),
@@ -357,8 +370,8 @@ class _CalendarPageState extends State<CalendarPage> {
 
               Text(
                 '${_selectedTasks.length}개',
-                style: const TextStyle(
-                  color: Color(0xFFAA9690),
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
                   fontSize: 13,
                 ),
               ),
@@ -372,37 +385,36 @@ class _CalendarPageState extends State<CalendarPage> {
             Container(
               padding: const EdgeInsets.all(25),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFEFD),
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: const Color(0xFFF0E5E0),
+                  color: theme.dividerColor,
                 ),
               ),
-
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.event_available_outlined,
                     size: 38,
-                    color: Color(0xFFD2B9A8),
+                    color: colors.onSurfaceVariant,
                   ),
 
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
                   Text(
                     '등록된 과제가 없어요.',
                     style: TextStyle(
-                      color: Color(0xFF49352D),
+                      color: colors.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
 
-                  SizedBox(height: 5),
+                  const SizedBox(height: 5),
 
                   Text(
                     '다른 날짜를 선택해 보세요!',
                     style: TextStyle(
-                      color: Color(0xFFAA9690),
+                      color: colors.onSurfaceVariant,
                       fontSize: 12,
                     ),
                   ),
@@ -418,7 +430,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  // 난이도 범례
+  // 중요도 범례
   Widget _buildLegend(String label, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -436,9 +448,9 @@ class _CalendarPageState extends State<CalendarPage> {
 
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: Color(0xFFAA9690),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -447,22 +459,22 @@ class _CalendarPageState extends State<CalendarPage> {
 
   // 과제 및 메모 카드
   Widget _buildTaskMemoCard(Assignment task) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFEFD),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFF0E5E0),
+          color: theme.dividerColor,
         ),
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           // 과제명 및 완료 상태
           Row(
             children: [
@@ -470,7 +482,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 child: Text(
                   task.title,
                   style: TextStyle(
-                    color: const Color(0xFF49352D),
+                    color: colors.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     decoration: task.completed
@@ -481,9 +493,9 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
 
               if (task.completed)
-                const Icon(
+                Icon(
                   Icons.check_circle,
-                  color: Color(0xFF9B6848),
+                  color: colors.primary,
                   size: 19,
                 ),
             ],
@@ -491,12 +503,11 @@ class _CalendarPageState extends State<CalendarPage> {
 
           const SizedBox(height: 10),
 
-          // 전공 / 교양 / 난이도
+          // 전공 / 교양 / 중요도
           Wrap(
             spacing: 7,
             runSpacing: 6,
             children: [
-
               _buildTag(
                 task.subject,
                 _subjectColor(task.subject),
@@ -513,28 +524,28 @@ class _CalendarPageState extends State<CalendarPage> {
 
           const SizedBox(height: 15),
 
-          const Divider(
-            color: Color(0xFFF0E5E0),
+          Divider(
+            color: theme.dividerColor,
             height: 1,
           ),
 
           const SizedBox(height: 12),
 
-          // 메모
-          const Row(
+          // 메모 제목
+          Row(
             children: [
               Icon(
                 Icons.sticky_note_2_outlined,
                 size: 17,
-                color: Color(0xFF9B6848),
+                color: colors.primary,
               ),
 
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
 
               Text(
                 '과제 메모',
                 style: TextStyle(
-                  color: Color(0xFF49352D),
+                  color: colors.onSurface,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -548,8 +559,8 @@ class _CalendarPageState extends State<CalendarPage> {
             task.memo.trim().isEmpty
                 ? '작성된 메모가 없습니다.'
                 : task.memo,
-            style: const TextStyle(
-              color: Color(0xFF88766F),
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
               fontSize: 13,
               height: 1.5,
             ),
@@ -570,12 +581,10 @@ class _CalendarPageState extends State<CalendarPage> {
         horizontal: 9,
         vertical: 5,
       ),
-
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
-
       child: Text(
         text,
         style: TextStyle(

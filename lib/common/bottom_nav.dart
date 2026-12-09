@@ -25,7 +25,7 @@ class AppBottomNav extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(
-              isDark ? 0.15 : 0.04,
+              isDark ? 0.20 : 0.04,
             ),
             blurRadius: 12,
             offset: const Offset(0, -3),
@@ -47,8 +47,18 @@ class AppBottomNav extends StatelessWidget {
             ? AppColors.darkGray
             : AppColors.gray,
 
-        selectedFontSize: 11,
-        unselectedFontSize: 11,
+        selectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
 
         items: const [
           BottomNavigationBarItem(

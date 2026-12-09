@@ -2,12 +2,6 @@
 import 'package:flutter/material.dart';
 import 'task_model.dart';
 
-const Color formBrown = Color(0xFF9B6848);
-const Color formText = Color(0xFF49352D);
-const Color formMuted = Color(0xFFAA9690);
-const Color formBg = Color(0xFFFFF8F5);
-const Color formLine = Color(0xFFF0E5E0);
-
 class TaskForm extends StatefulWidget {
   final Assignment? task;
 
@@ -70,17 +64,6 @@ class _TaskFormState extends State<TaskForm> {
       initialDate: _deadline,
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: formBrown,
-              surface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (selected != null) {
@@ -101,17 +84,6 @@ class _TaskFormState extends State<TaskForm> {
     final selected = await showTimePicker(
       context: context,
       initialTime: _deadlineTime,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: formBrown,
-              surface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (selected != null) {
@@ -136,23 +108,25 @@ class _TaskFormState extends State<TaskForm> {
         context: context,
         useRootNavigator: true,
         builder: (dialogContext) {
+          final theme = Theme.of(dialogContext);
+
           return AlertDialog(
-            backgroundColor: formBg,
+            backgroundColor: theme.colorScheme.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Text(
+            title: Text(
               '과제명 입력 안내',
               style: TextStyle(
-                color: formText,
+                color: theme.colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            content: const Text(
+            content: Text(
               '과제명을 입력해 주세요.',
               style: TextStyle(
-                color: formMuted,
+                color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 14,
               ),
             ),
@@ -164,10 +138,10 @@ class _TaskFormState extends State<TaskForm> {
                     rootNavigator: true,
                   ).pop();
                 },
-                child: const Text(
+                child: Text(
                   '확인',
                   style: TextStyle(
-                    color: formBrown,
+                    color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -176,6 +150,7 @@ class _TaskFormState extends State<TaskForm> {
           );
         },
       );
+
       return;
     }
 
@@ -189,28 +164,31 @@ class _TaskFormState extends State<TaskForm> {
     );
 
     final result = Assignment(
-  title: _titleController.text.trim(),
-  subject: _subject,
-  deadline: finalDeadline,
-  priority: _priority,
-  estimatedTime: _estimatedTime,
-  memo: _memoController.text.trim(),
-  completed: widget.task?.completed ?? false,
+      title: _titleController.text.trim(),
+      subject: _subject,
+      deadline: finalDeadline,
+      priority: _priority,
+      estimatedTime: _estimatedTime,
+      memo: _memoController.text.trim(),
+      completed: widget.task?.completed ?? false,
 
-  // 수정 시 기존 알림 ID 유지
-  notificationId: widget.task?.notificationId,
-);
+      // 수정 시 기존 알림 ID 유지
+      notificationId: widget.task?.notificationId,
+    );
 
     Navigator.pop(context, result);
   }
 
+  // 섹션 제목
   Widget _sectionTitle(String title) {
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Text(
         title,
-        style: const TextStyle(
-          color: formText,
+        style: TextStyle(
+          color: theme.colorScheme.onSurface,
           fontSize: 14,
           fontWeight: FontWeight.bold,
         ),
@@ -218,34 +196,48 @@ class _TaskFormState extends State<TaskForm> {
     );
   }
 
+  // 입력창
   Widget _inputField({
     required TextEditingController controller,
     String hint = '',
     int maxLines = 1,
   }) {
+    final theme = Theme.of(context);
+
     return TextField(
       controller: controller,
       maxLines: maxLines,
+      style: TextStyle(
+        color: theme.colorScheme.onSurface,
+        fontSize: 14,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          color: formMuted,
+        hintStyle: TextStyle(
+          color: theme.colorScheme.onSurfaceVariant,
           fontSize: 13,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: theme.colorScheme.surfaceContainerHighest,
         contentPadding: const EdgeInsets.all(15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: formLine),
+          borderSide: BorderSide(
+            color: theme.dividerColor,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: formLine),
+          borderSide: BorderSide(
+            color: theme.dividerColor,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: formBrown),
+          borderSide: BorderSide(
+            color: theme.colorScheme.primary,
+            width: 1.5,
+          ),
         ),
       ),
     );
@@ -257,6 +249,9 @@ class _TaskFormState extends State<TaskForm> {
     required String selected,
     required ValueChanged<String> onChanged,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Wrap(
       spacing: 8,
       children: options.map((value) {
@@ -266,12 +261,20 @@ class _TaskFormState extends State<TaskForm> {
           label: Text(value),
           selected: isSelected,
           onSelected: (_) => onChanged(value),
-          selectedColor: formBrown,
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: formLine),
+          selectedColor: theme.colorScheme.primary,
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          side: BorderSide(
+            color: isSelected
+                ? theme.colorScheme.primary
+                : theme.dividerColor,
+          ),
           showCheckmark: false,
           labelStyle: TextStyle(
-            color: isSelected ? Colors.white : formMuted,
+            color: isSelected
+                ? theme.colorScheme.onPrimary
+                : isDark
+                    ? theme.colorScheme.onSurface
+                    : theme.colorScheme.onSurfaceVariant,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -280,18 +283,33 @@ class _TaskFormState extends State<TaskForm> {
     );
   }
 
-  // 중요도 신호등 색상 버튼
+  // 중요도 선택 버튼
   Widget _priorityButtons() {
-    const colors = {
-      '높음': Color(0xFFC4514B),
-      '보통': Color(0xFFA47724),
-      '낮음': Color(0xFF527B49),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final colors = {
+      '높음': isDark
+          ? const Color(0xFFFF8F87)
+          : const Color(0xFFC4514B),
+      '보통': isDark
+          ? const Color(0xFFFFC66D)
+          : const Color(0xFFA47724),
+      '낮음': isDark
+          ? const Color(0xFF9ACB8D)
+          : const Color(0xFF527B49),
     };
 
-    const backgrounds = {
-      '높음': Color(0xFFFBE2DF),
-      '보통': Color(0xFFFFF0CC),
-      '낮음': Color(0xFFE4F0DF),
+    final backgrounds = {
+      '높음': isDark
+          ? const Color(0xFF563633)
+          : const Color(0xFFFBE2DF),
+      '보통': isDark
+          ? const Color(0xFF51432E)
+          : const Color(0xFFFFF0CC),
+      '낮음': isDark
+          ? const Color(0xFF354A32)
+          : const Color(0xFFE4F0DF),
     };
 
     return Wrap(
@@ -307,13 +325,15 @@ class _TaskFormState extends State<TaskForm> {
             setState(() => _priority = value);
           },
           selectedColor: backgrounds[value]!,
-          backgroundColor: Colors.white,
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
           side: BorderSide(
-            color: selected ? color : formLine,
+            color: selected ? color : theme.dividerColor,
           ),
           showCheckmark: false,
           labelStyle: TextStyle(
-            color: selected ? color : formMuted,
+            color: selected
+                ? color
+                : theme.colorScheme.onSurfaceVariant,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -328,6 +348,8 @@ class _TaskFormState extends State<TaskForm> {
     required IconData icon,
     required String value,
   }) {
+    final theme = Theme.of(context);
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(13),
@@ -335,29 +357,31 @@ class _TaskFormState extends State<TaskForm> {
         width: double.infinity,
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: formLine),
+          border: Border.all(
+            color: theme.dividerColor,
+          ),
         ),
         child: Row(
           children: [
             Icon(
               icon,
               size: 18,
-              color: formBrown,
+              color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 10),
             Text(
               value,
-              style: const TextStyle(
-                color: formText,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
                 fontSize: 13,
               ),
             ),
             const Spacer(),
-            const Icon(
+            Icon(
               Icons.keyboard_arrow_down,
-              color: formMuted,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -368,11 +392,12 @@ class _TaskFormState extends State<TaskForm> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.task != null;
+    final theme = Theme.of(context);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: formBg,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(25),
         ),
       ),
@@ -387,7 +412,7 @@ class _TaskFormState extends State<TaskForm> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: formLine,
+                    color: theme.dividerColor,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -397,8 +422,8 @@ class _TaskFormState extends State<TaskForm> {
 
               Text(
                 isEditing ? '과제 수정하기 ✏️' : '새 과제 추가하기 ✨',
-                style: const TextStyle(
-                  color: formText,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                 ),
@@ -488,8 +513,8 @@ class _TaskFormState extends State<TaskForm> {
                 child: ElevatedButton(
                   onPressed: _saveTask,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: formBrown,
-                    foregroundColor: Colors.white,
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),

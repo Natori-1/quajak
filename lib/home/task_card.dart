@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../common/app_theme.dart';
 import 'task_model.dart';
 
 class TaskCard extends StatelessWidget {
@@ -33,8 +34,8 @@ class TaskCard extends StatelessWidget {
             : const Color(0xFF527B49);
       default:
         return isDark
-            ? const Color(0xFFD5AC8D)
-            : const Color(0xFF9B6848);
+            ? AppColors.darkBrown
+            : AppColors.brown;
     }
   }
 
@@ -73,8 +74,8 @@ class TaskCard extends StatelessWidget {
             : const Color(0xFF6B91A5);
       default:
         return isDark
-            ? const Color(0xFFD5AC8D)
-            : const Color(0xFF9B6848);
+            ? AppColors.darkBrown
+            : AppColors.brown;
     }
   }
 
@@ -98,10 +99,8 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark =
-        Theme.of(context).brightness == Brightness.dark;
-
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     final priorityColor =
         _priorityColor(task.priority, isDark);
@@ -116,18 +115,21 @@ class TaskCard extends StatelessWidget {
         _subjectBackground(task.subject, isDark);
 
     final cardColor = theme.colorScheme.surface;
-
     final textColor = theme.colorScheme.onSurface;
 
     final mutedColor = isDark
-        ? const Color(0xFFB9AAA1)
-        : const Color(0xFFAA9690);
+        ? AppColors.darkGray
+        : AppColors.gray;
 
     final borderColor = isDark
         ? const Color(0xFF51443D)
-        : const Color(0xFFF0E5E0);
+        : AppColors.cream;
 
     final primaryColor = theme.colorScheme.primary;
+
+    final deleteColor = isDark
+        ? const Color(0xFFFF9B91)
+        : const Color(0xFFE9857D);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -135,9 +137,7 @@ class TaskCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: borderColor,
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
@@ -145,7 +145,9 @@ class TaskCard extends StatelessWidget {
           Checkbox(
             value: task.completed,
             activeColor: primaryColor,
-            checkColor: Colors.white,
+            checkColor: isDark
+                ? AppColors.darkBackground
+                : Colors.white,
             side: BorderSide(
               color: mutedColor,
               width: 1.8,
@@ -256,10 +258,10 @@ class TaskCard extends StatelessWidget {
           // 삭제 버튼
           IconButton(
             onPressed: onDelete,
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline,
               size: 19,
-              color: Color(0xFFE9857D),
+              color: deleteColor,
             ),
           ),
         ],
