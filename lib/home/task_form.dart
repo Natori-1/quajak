@@ -189,14 +189,17 @@ class _TaskFormState extends State<TaskForm> {
     );
 
     final result = Assignment(
-      title: _titleController.text.trim(),
-      subject: _subject,
-      deadline: finalDeadline,
-      priority: _priority,
-      estimatedTime: _estimatedTime,
-      memo: _memoController.text.trim(),
-      completed: widget.task?.completed ?? false,
-    );
+  title: _titleController.text.trim(),
+  subject: _subject,
+  deadline: finalDeadline,
+  priority: _priority,
+  estimatedTime: _estimatedTime,
+  memo: _memoController.text.trim(),
+  completed: widget.task?.completed ?? false,
+
+  // 수정 시 기존 알림 ID 유지
+  notificationId: widget.task?.notificationId,
+);
 
     Navigator.pop(context, result);
   }
