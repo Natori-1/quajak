@@ -77,38 +77,54 @@ class NotificationService {
     await _notifications.initialize(settings: settings);
 
     // Android 13 이상 알림 권한 요청
-    final androidPlugin = _notifications
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+   // Android 13 이상 알림 권한 및 정확한 알람 권한 요청
+final androidPlugin = _notifications
+    .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidPlugin?.requestNotificationsPermission();
+// 일반 알림 권한
+await androidPlugin?.requestNotificationsPermission();
+
+// 정확한 알람 권한
+await androidPlugin?.requestExactAlarmsPermission();
   }
 
-  // 알림 ID
+  // 과제별 알림 ID
+  // Android 정수 범위 초과 방지
   static int _dayBeforeId(Assignment task) {
-    return task.notificationId * 3;
+    return (task.notificationId % 600000000) * 3;
   }
 
   static int _hourBeforeId(Assignment task) {
-    return task.notificationId * 3 + 1;
+    return (task.notificationId % 600000000) * 3 + 1;
   }
 
   static int _halfHourBeforeId(Assignment task) {
-    return task.notificationId * 3 + 2;
+    return (task.notificationId % 600000000) * 3 + 2;
   }
 
   // 과제 알림 예약
   static Future<void> scheduleTask(Assignment task) async {
+    // 기존 알림 취소
     await cancelTask(task);
 
     // 전체 알림 OFF
-    if (!await getAllNotifications()) return;
+    if (!await getAllNotifications()) {
+      print('전체 알림이 OFF 상태입니다.');
+      await checkPendingNotifications();
+      return;
+    }
 
     // 완료된 과제는 알림 예약하지 않음
-    if (task.completed) return;
+    if (task.completed) {
+      print('${task.title}: 완료된 과제입니다.');
+      await checkPendingNotifications();
+      return;
+    }
 
     final now = DateTime.now();
 
+    // 알림 시간 계산
     final dayBefore = task.deadline.subtract(
       const Duration(days: 1),
     );
@@ -156,6 +172,9 @@ class NotificationService {
         );
       }
     }
+
+    // 예약 알림 확인
+    await checkPendingNotifications();
   }
 
   // 실제 알림 예약
@@ -190,8 +209,13 @@ class NotificationService {
       scheduledDate: scheduledTime,
       notificationDetails: notificationDetails,
       androidScheduleMode:
-          AndroidScheduleMode.inexactAllowWhileIdle,
+          AndroidScheduleMode.exactAllowWhileIdle,
     );
+
+    print('알림 예약 요청');
+    print('ID: $id');
+    print('제목: $title');
+    print('예약 시간: $scheduledTime');
   }
 
   // 과제에 해당하는 알림 모두 취소
@@ -201,10 +225,31 @@ class NotificationService {
     await _notifications.cancel(id: _halfHourBeforeId(task));
   }
 
+  // 예약된 알림 확인
+  static Future<void> checkPendingNotifications() async {
+    final pending =
+        await _notifications.pendingNotificationRequests();
+
+    print('========== 예약 알림 확인 ==========');
+    print('예약된 알림 개수: ${pending.length}');
+
+    for (final notification in pending) {
+      print(
+        'ID: ${notification.id}, '
+        '제목: ${notification.title}, '
+        '내용: ${notification.body}',
+      );
+    }
+
+    print('==================================');
+  }
+
   // 과제 목록 전체 알림 복구 및 재예약
   static Future<void> rescheduleAll(List<Assignment> tasks) async {
     for (final task in tasks) {
       await scheduleTask(task);
     }
+
+    await checkPendingNotifications();
   }
 }

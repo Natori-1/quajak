@@ -4,27 +4,32 @@ import 'app_theme.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
-  final Color color;
+  final Color? color;
   final EdgeInsets padding;
 
   const AppCard({
     super.key,
     required this.child,
-    this.color = Colors.white,
+    this.color,
     this.padding = const EdgeInsets.all(18),
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final cardColor = color ??
+        (isDark ? AppColors.darkCard : Colors.white);
+
     return Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: cardColor,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brown.withOpacity(0.06),
+            color: Colors.black.withOpacity(isDark ? 0.12 : 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),

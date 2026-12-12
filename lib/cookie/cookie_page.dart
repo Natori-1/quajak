@@ -7,17 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 final ValueNotifier<List<String>> savedCookieMessages =
     ValueNotifier<List<String>>([]);
 
-// 콰작! 색상
-const Color cookieBg = Color(0xFFFFF8F5);
-const Color cookieBrown = Color(0xFF9B6848);
-const Color cookieDark = Color(0xFF49352D);
-const Color cookieMuted = Color(0xFFAA9690);
-const Color cookieCard = Color(0xFFFFFEFD);
-
-// ======================================================
 // 쿠키함 페이지
-// ======================================================
-
 class CookiePage extends StatefulWidget {
   const CookiePage({super.key});
 
@@ -26,45 +16,47 @@ class CookiePage extends StatefulWidget {
 }
 
 class _CookiePageState extends State<CookiePage> {
- 
   @override
-void initState() {
-  super.initState();
-  _loadSavedCookies();
-}
+  void initState() {
+    super.initState();
+    _loadSavedCookies();
+  }
 
-// 저장된 쿠키 불러오기
-Future<void> _loadSavedCookies() async {
-  final prefs = await SharedPreferences.getInstance();
+  // 저장된 쿠키 불러오기
+  Future<void> _loadSavedCookies() async {
+    final prefs = await SharedPreferences.getInstance();
 
-  savedCookieMessages.value =
-      prefs.getStringList('saved_cookies') ?? [];
-}
+    savedCookieMessages.value =
+        prefs.getStringList('saved_cookies') ?? [];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: cookieBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(22),
           children: [
-            const Text(
+            Text(
               '나의 쿠키함',
               style: TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.w900,
-                color: cookieDark,
+                color: colors.onSurface,
               ),
             ),
 
             const SizedBox(height: 6),
 
-            const Text(
+            Text(
               '콰작!이 모아준 작은 응원들을 확인해 봐.',
               style: TextStyle(
                 fontSize: 13,
-                color: cookieMuted,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
@@ -74,145 +66,171 @@ Future<void> _loadSavedCookies() async {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: cookieCard,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: theme.dividerColor,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: cookieBrown.withOpacity(0.07),
+                    color: colors.primary.withOpacity(
+                      theme.brightness == Brightness.dark
+                          ? 0.04
+                          : 0.07,
+                    ),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Text(
+                  const Text(
                     '🥠',
                     style: TextStyle(fontSize: 48),
                   ),
-                  SizedBox(height: 10),
+
+                  const SizedBox(height: 10),
+
                   Text(
                     '오늘도 수고했어!',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: cookieDark,
+                      color: colors.onSurface,
                     ),
                   ),
-                  SizedBox(height: 5),
+
+                  const SizedBox(height: 5),
+
                   Text(
                     '과제를 완료하고 행운의 메시지를 모아 봐.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
-                      color: cookieMuted,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
-           
+
             const SizedBox(height: 22),
 
-            const Text(
+            Text(
               '모아둔 쿠키',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: cookieDark,
+                color: colors.onSurface,
               ),
             ),
 
             const SizedBox(height: 12),
 
-            // 아직 받은 쿠키가 없을 때
-           ValueListenableBuilder<List<String>>(
-  valueListenable: savedCookieMessages,
-  builder: (context, cookies, child) {
+            // 저장된 쿠키 목록
+            ValueListenableBuilder<List<String>>(
+              valueListenable: savedCookieMessages,
+              builder: (context, cookies, child) {
+                // 저장된 쿠키가 없을 때
+                if (cookies.isEmpty) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 35,
+                      horizontal: 20,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: theme.dividerColor,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.cookie_outlined,
+                          size: 42,
+                          color: colors.onSurfaceVariant,
+                        ),
 
-    // 저장된 쿠키가 없을 때
-    if (cookies.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: 35,
-          horizontal: 20,
-        ),
-        decoration: BoxDecoration(
-          color: cookieCard,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: const Column(
-          children: [
-            Icon(
-              Icons.cookie_outlined,
-              size: 42,
-              color: cookieMuted,
-            ),
-            SizedBox(height: 12),
-            Text(
-              '아직 모아둔 쿠키가 없어.',
-              style: TextStyle(
-                color: cookieDark,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 5),
-            Text(
-              '과제를 모두 완료하고 첫 쿠키를 받아 봐!',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: cookieMuted,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+                        const SizedBox(height: 12),
 
-    // 저장된 쿠키가 있을 때
-    return Column(
-      children: cookies.reversed.map((message) {
-        return Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cookieCard,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: cookieBrown.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              const Text(
-                '🥠',
-                style: TextStyle(fontSize: 32),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: cookieDark,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  },
-),
+                        Text(
+                          '아직 모아둔 쿠키가 없어.',
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        Text(
+                          '과제를 모두 완료하고 첫 쿠키를 받아 봐!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // 저장된 쿠키가 있을 때
+                return Column(
+                  children: cookies.reversed.map((message) {
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: theme.dividerColor,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.primary.withOpacity(
+                              theme.brightness == Brightness.dark
+                                  ? 0.03
+                                  : 0.06,
+                            ),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const Text(
+                            '🥠',
+                            style: TextStyle(fontSize: 32),
+                          ),
+
+                          const SizedBox(width: 15),
+
+                          Expanded(
+                            child: Text(
+                              message,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: colors.onSurface,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -234,7 +252,6 @@ class FortuneCookieDialog extends StatefulWidget {
 
 class _FortuneCookieDialogState
     extends State<FortuneCookieDialog> {
-
   int _tapCount = 0;
 
   late final String _message;
@@ -268,44 +285,47 @@ class _FortuneCookieDialogState
   void initState() {
     super.initState();
 
-    _message =
-        _messages[Random().nextInt(_messages.length)];
+    _message = _messages[Random().nextInt(_messages.length)];
   }
 
   // 쿠키 깨뜨리기
-Future<void> _breakCookie() async {
-  if (_isComplete) return;
+  Future<void> _breakCookie() async {
+    if (_isComplete) return;
 
-  setState(() {
-    _tapCount++;
-  });
+    setState(() {
+      _tapCount++;
+    });
 
-  // 6번 터치해서 쿠키가 깨졌다면 저장
-  if (_isComplete) {
-    await _saveCookie();
+    // 4번 터치하면 쿠키 저장
+    if (_isComplete) {
+      await _saveCookie();
+    }
   }
-}
 
-// 쿠키 영구 저장
-Future<void> _saveCookie() async {
-  final prefs = await SharedPreferences.getInstance();
+  // 쿠키 영구 저장
+  Future<void> _saveCookie() async {
+    final prefs = await SharedPreferences.getInstance();
 
-  final savedCookies =
-      prefs.getStringList('saved_cookies') ?? [];
+    final savedCookies =
+        prefs.getStringList('saved_cookies') ?? [];
 
-  savedCookies.add(_message);
+    savedCookies.add(_message);
 
-  await prefs.setStringList(
-    'saved_cookies',
-    savedCookies,
-  );
+    await prefs.setStringList(
+      'saved_cookies',
+      savedCookies,
+    );
 
-  // 쿠키함 화면에도 변경 사항 전달
-  savedCookieMessages.value = List<String>.from(savedCookies);
-}
+    // 쿠키함 화면에 변경 사항 전달
+    savedCookieMessages.value =
+        List<String>.from(savedCookies);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(
@@ -314,18 +334,21 @@ Future<void> _saveCookie() async {
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: cookieBg,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(25),
+          border: Border.all(
+            color: theme.dividerColor,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               '콰작! 미션 클리어!',
               style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.w900,
-                color: cookieDark,
+                color: colors.onSurface,
               ),
             ),
 
@@ -335,9 +358,9 @@ Future<void> _saveCookie() async {
               _isComplete
                   ? '행운의 메시지가 도착했어!'
                   : '포춘쿠키를 터치해서 깨뜨려 봐!',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: cookieMuted,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
@@ -380,8 +403,8 @@ Future<void> _saveCookie() async {
             if (!_isComplete)
               Text(
                 '톡! 톡! 터치해서 쿠키를 깨뜨려!',
-                style: const TextStyle(
-                  color: cookieBrown,
+                style: TextStyle(
+                  color: colors.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -396,10 +419,10 @@ Future<void> _saveCookie() async {
                   ? Column(
                       key: const ValueKey('message'),
                       children: [
-                        const Text(
+                        Text(
                           '✦ TODAY\'S FORTUNE ✦',
                           style: TextStyle(
-                            color: cookieBrown,
+                            color: colors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -410,11 +433,11 @@ Future<void> _saveCookie() async {
                         Text(
                           _message,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             height: 1.5,
                             fontWeight: FontWeight.w800,
-                            color: cookieDark,
+                            color: colors.onSurface,
                           ),
                         ),
 
@@ -427,15 +450,14 @@ Future<void> _saveCookie() async {
                               Navigator.pop(context);
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: cookieBrown,
-                              foregroundColor: Colors.white,
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              padding: const EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
+                              elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                             child: const Text(
